@@ -1,0 +1,23 @@
+# Alternativa SÓ para ambientes onde a rede interna do Docker não funciona
+# (ex.: Docker dentro de outro contêiner). Usa a rede do próprio computador (Linux).
+#   docker compose -f docker-compose.yml -f docker-compose.host.yml up -d --build
+# Portas usadas no host: 8080 (web), 3310 (API, só localhost), 55433 (Postgres, só localhost).
+services:
+  db:
+    network_mode: host
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1"]
+    environment:
+      PGPORT: "55433"   # porta do servidor e padrão do pg_dump/pg_isready dentro do contêiner
+  api:
+    network_mode: host
+    environment:
+      DATABASE_URL: postgres://estoque:${DB_PASSWORD:-estoque_demo}@127.0.0.1:55433/estoque
+      HOST: 127.0.0.1
+      PORT: "3310"
+  web:
+    network_mode: host
+    ports: !reset []
+    environment:
+      API_HOST: 127.0.0.1
+      API_PORT: "3310"
+      NGINX_PORT: "${WEB_PORT:-8080}"

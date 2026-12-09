@@ -1,0 +1,5 @@
+# Expõe o Postgres só no próprio computador, para DBeaver/pgAdmin.
+services:
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
